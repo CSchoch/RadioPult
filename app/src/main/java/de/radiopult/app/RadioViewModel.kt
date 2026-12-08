@@ -176,7 +176,7 @@ class RadioViewModel(app: Application) : AndroidViewModel(app) {
 
     init {
         prefs.getString("last_host", null)?.let { host ->
-            val last = RadioDevice(host, prefs.getString("last_name", host) ?: host)
+            val last = RadioDevice(host, savedRadioName(host) ?: host)
             devices = listOf(last)
             // Beim Start gleich mit dem zuletzt genutzten Radio verbinden; klappt das nicht, bleibt die Liste.
             if (hasSavedPin(host)) connect(last, savedPin(host)) { connectError = null }
@@ -188,6 +188,11 @@ class RadioViewModel(app: Application) : AndroidViewModel(app) {
 
     /** Wurde mit diesem Radio schon einmal erfolgreich verbunden, ist seine PIN gespeichert. */
     fun hasSavedPin(host: String): Boolean = prefs.contains("pin_$host")
+
+    private fun savedRadioName(host: String): String? =
+        prefs.getString("name_$host", null) ?: if (prefs.getString("last_host", null) == host) {
+            resolveRadioName(host, prefs.getString("last_name", null)).takeUnless { it == host }
+        } else null
 
     /** Nach der Ersteinrichtung: neues Radio vorn in die Liste. */
     fun addDevice(device: RadioDevice) {
@@ -204,7 +209,10 @@ class RadioViewModel(app: Application) : AndroidViewModel(app) {
             scanning = true
             try {
                 val found = Discovery.discover(getApplication<Application>())
-                devices = (found + devices).distinctBy { it.host }
+                val namedDevices = found.map { device ->
+                    device.copy(name = resolveRadioName(device.host, device.name, savedRadioName(device.host)))
+                }
+                devices = (namedDevices + devices).distinctBy { it.host }
             } catch (ignored: Exception) {
                 // Suche fehlgeschlagen – manuelle IP bleibt möglich
             } finally {
@@ -222,10 +230,12 @@ class RadioViewModel(app: Application) : AndroidViewModel(app) {
             connectError = null
             val c = FsApiClient(device.host, pin)
             try {
-                val name = c.get(Nodes.FRIENDLY_NAME)?.trim()?.ifEmpty { null } ?: device.name
+                val fallbackName = resolveRadioName(device.host, device.name, savedRadioName(device.host))
+                val name = resolveRadioName(device.host, c.get(Nodes.FRIENDLY_NAME), fallbackName)
                 prefs.edit()
                     .putString("pin_${device.host}", pin)
                     .putString("last_host", device.host)
+                    .putString("name_${device.host}", name.takeUnless { it == device.host })
                     .putString("last_name", name)
                     .apply()
                 val dev = device.copy(name = name)
@@ -787,7 +797,10 @@ class RadioViewModel(app: Application) : AndroidViewModel(app) {
                     return@launch
                 }
                 val dev = current ?: return@launch
-                prefs.edit().putString("last_name", n).apply()
+                prefs.edit()
+                    .putString("name_${dev.host}", n)
+                    .putString("last_name", n)
+                    .apply()
                 ui = ui.copy(name = n)
                 current = dev.copy(name = n)
                 devices = devices.map { if (it.host == dev.host) it.copy(name = n) else it }
