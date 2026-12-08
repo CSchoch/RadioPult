@@ -186,10 +186,24 @@ private fun RemoteMain(
         },
     ) { pad ->
         when {
-            !s.connected && s.error == null -> Box(
-                Modifier.fillMaxSize().padding(pad),
-                contentAlignment = Alignment.Center,
-            ) { CircularProgressIndicator() }
+            !s.connected -> {
+                val error = s.error
+                if (error == null) {
+                    Box(
+                        Modifier.fillMaxSize().padding(pad),
+                        contentAlignment = Alignment.Center,
+                    ) { CircularProgressIndicator() }
+                } else {
+                    Column(
+                        Modifier.fillMaxSize().padding(pad).padding(24.dp),
+                        horizontalAlignment = Alignment.CenterHorizontally,
+                        verticalArrangement = Arrangement.spacedBy(12.dp, Alignment.CenterVertically),
+                    ) {
+                        ErrorBanner(error)
+                        TextButton(onClick = vm::retryConnection) { Text(stringResource(R.string.retry)) }
+                    }
+                }
+            }
 
             !s.power -> StandbyPane(Modifier.padding(pad), s.error, onPowerOn = vm::togglePower)
 

@@ -280,6 +280,12 @@ class RadioViewModel(app: Application) : AndroidViewModel(app) {
         pollJob = null
     }
 
+    fun retryConnection() {
+        if (client == null || ui.connected || ui.error == null) return
+        ui = ui.copy(error = null)
+        startPolling()
+    }
+
     private fun startPolling() {
         if (!visible) return
         pollJob?.cancel()
