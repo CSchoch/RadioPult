@@ -14,12 +14,13 @@ class PresetTracker(private val maxAttempts: Int = 5) {
     private var previous: List<Preset>? = null // Liste der vorigen Quelle
     private var attempts = 0
     private var done = false
+    private var rebuild = false // Liste im Radio vor dem nächsten Lesen neu aufbauen lassen
 
     /** Muss die Favoritenliste für [mode] (erneut) geladen werden? */
     fun needsLoad(mode: Int) = mode != this.mode || !done
 
     /** Noch keine brauchbare Liste für [mode]: dann die Liste im Radio neu aufbauen lassen. */
-    fun needsReset(mode: Int) = mode != this.mode || candidate == null
+    fun needsReset(mode: Int) = mode != this.mode || candidate == null || rebuild
 
     /**
      * Ergebnis eines Ladeversuchs für [mode]; [loaded] ist null, wenn das Radio die Liste nicht geliefert hat.
@@ -34,6 +35,7 @@ class PresetTracker(private val maxAttempts: Int = 5) {
             done = false
         }
         attempts++
+        if (loaded != null) rebuild = false
         // noch die Favoriten der vorigen Quelle: das Radio hat noch nicht umgeschaltet
         val result = loaded?.takeUnless { candidate == null && it == previous && it.any { p -> !p.empty } }
         if (result != null && result == candidate) done = true
@@ -46,10 +48,15 @@ class PresetTracker(private val maxAttempts: Int = 5) {
         return candidate
     }
 
-    /** Nach einer Änderung an den Favoriten neu laden (die Liste im Radio bleibt, wo sie ist). */
-    fun invalidate() {
+    /**
+     * Nach einer Änderung an den Favoriten neu laden. Ohne [rebuild] bleibt die Liste im Radio, wo sie ist
+     * (wichtig, wenn gerade die Senderliste offen ist); mit [rebuild] baut das Radio sie neu auf –
+     * manche Radios liefern sonst noch die Favoriten von vor der Änderung.
+     */
+    fun invalidate(rebuild: Boolean = false) {
         attempts = 0
         done = false
+        if (rebuild) this.rebuild = true
     }
 
     /** Neues Radio: alles vergessen. */
@@ -59,5 +66,6 @@ class PresetTracker(private val maxAttempts: Int = 5) {
         previous = null
         attempts = 0
         done = false
+        rebuild = false
     }
 }

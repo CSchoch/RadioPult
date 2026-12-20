@@ -4,3 +4,4 @@
 - Multiroom-Gruppen und Stereopaare; Musik vom Handy auf dem Radio
 - Bluetooth koppeln, Zeitzone und Sommerzeit, Netzwerkinfos, Stream-Qualität, Lautsprecher-Verzögerung, Radio finden
 - Einrichtung per WPS, Kabel oder fester IP
+- Suche und Anmeldeformulare in der Senderliste; Löschen von Favoriten wird geprüft
