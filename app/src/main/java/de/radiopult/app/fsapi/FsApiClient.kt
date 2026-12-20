@@ -1,7 +1,6 @@
 package de.radiopult.app.fsapi
 
 import android.content.Context
-import android.util.Log
 import android.util.Xml
 import androidx.annotation.StringRes
 import de.radiopult.app.R
@@ -340,10 +339,10 @@ class FsApiClient(val host: String, private val pin: String) {
                     404 -> emptyList()
                     else -> throw FsApiException(R.string.error_http, code)
                 }
-                Log.d(LOG_TAG, "$logged -> HTTP $code ${result.joinToString { it.status }}")
+                DebugLog.d("$logged -> HTTP $code ${result.joinToString { it.status }}")
                 result
             } catch (e: IOException) {
-                Log.d(LOG_TAG, "$logged -> ${e.javaClass.simpleName}: ${e.message}")
+                DebugLog.d("$logged -> ${e.javaClass.simpleName}: ${e.message}")
                 throw e
             } finally {
                 conn.disconnect()

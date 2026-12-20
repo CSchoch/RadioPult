@@ -201,6 +201,8 @@
     <string name="action_close">Schließen</string>
     <string name="media_notification">Steuerung in der Benachrichtigung</string>
     <string name="media_notification_hint">Abspielen, Weiter und Lautstärke über Benachrichtigung und Sperrbildschirm, auch wenn die App geschlossen ist.</string>
+    <string name="share_debug_log">Diagnoseprotokoll teilen</string>
+    <string name="share_debug_log_hint">Die letzten Anfragen an das Radio, für Fehlerberichte. Ohne PIN und Passwörter.</string>
     <!-- Wiedergabe -->
     <string name="shuffle_on">Zufall an</string>
     <string name="shuffle_off">Zufall aus</string>

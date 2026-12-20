@@ -5,7 +5,6 @@ import android.content.Context
 import android.os.Build
 import android.os.SystemClock
 import android.provider.Settings
-import android.util.Log
 import androidx.annotation.PluralsRes
 import androidx.annotation.StringRes
 import androidx.compose.runtime.getValue
@@ -17,7 +16,7 @@ import de.radiopult.app.fsapi.Discovery
 import de.radiopult.app.fsapi.FsApiClient
 import de.radiopult.app.fsapi.FsApiException
 import de.radiopult.app.fsapi.FsItem
-import de.radiopult.app.fsapi.LOG_TAG
+import de.radiopult.app.fsapi.DebugLog
 import de.radiopult.app.fsapi.Nodes
 import de.radiopult.app.fsapi.PlayCaps
 import de.radiopult.app.fsapi.RadioDevice
@@ -548,6 +547,7 @@ class RadioViewModel(app: Application) : AndroidViewModel(app) {
             val list = c.list(Nodes.PRESETS, strict = true).map { item ->
                 Preset(item.key, item.text("name"), item.text("type"), item.text("url"))
             }
+            DebugLog.d("presets mode=$mode: " + list.joinToString { "${it.key}=${it.name}" })
             list.takeIf { c.get(Nodes.MODE)?.trim()?.toIntOrNull() == mode } // inzwischen umgeschaltet
         } catch (ignored: IOException) {
             null // beim nächsten Durchlauf erneut versuchen
@@ -884,6 +884,7 @@ class RadioViewModel(app: Application) : AndroidViewModel(app) {
     }
 
     fun deletePreset(slot: Preset) {
+        DebugLog.d("delete favorite key=${slot.key} name=${slot.name} mode=${ui.modeKey}")
         ui = ui.copy(presets = ui.presets.map { if (it.key == slot.key) it.copy(name = "") else it })
         presetCommand(
             str(R.string.notice_favorite_deleted, slot.key + 1),
@@ -901,16 +902,17 @@ class RadioViewModel(app: Application) : AndroidViewModel(app) {
      * false, wenn das Radio den Favoriten behält.
      */
     private suspend fun awaitPresetCleared(c: FsApiClient, key: Int): Boolean {
-        repeat(4) {
+        repeat(3) {
             delay(500)
             val list = try {
                 c.set(Nodes.NAV_STATE, "0")
                 c.set(Nodes.NAV_STATE, "1")
-                awaitNav(c, maxMs = 3000)
+                awaitNav(c, maxMs = 1500)
                 c.list(Nodes.PRESETS, strict = true)
             } catch (ignored: IOException) {
                 null
             }
+            DebugLog.d("presets after delete of $key: " + list?.joinToString { "${it.key}=${it.text("name")}" })
             if (list != null) {
                 val entry = list.firstOrNull { it.key == key }
                 if (entry == null || entry.text("name").isEmpty()) return true
@@ -1030,7 +1032,7 @@ class RadioViewModel(app: Application) : AndroidViewModel(app) {
     private fun FsItem.toNavItem(): NavItem? {
         val name = text("name")
         // Typ und Untertyp im Log: hilft, wenn ein Radio Einträge anders meldet als erwartet
-        Log.d(LOG_TAG, "nav item $key type=${fields["type"]?.trim()} subtype=${fields["subtype"]?.trim()} name=$name")
+        DebugLog.d("nav item $key type=${fields["type"]?.trim()} subtype=${fields["subtype"]?.trim()} name=$name")
         return if (name.isEmpty()) null
         else NavItem(key, name, fields["type"]?.trim()?.toIntOrNull() ?: 1, fields["contextmenu"]?.trim() == "1")
     }
