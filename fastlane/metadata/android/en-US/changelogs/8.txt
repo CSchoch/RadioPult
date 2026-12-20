@@ -4,4 +4,3 @@
 - Multiroom groups and stereo pairs; play phone music on the radio
 - Bluetooth pairing, time zone and DST, network details, stream quality, speaker delay, find radio
 - Setup via WPS, network cable or fixed IP
-- Search and sign-in forms in station lists; favorite deletion is checked
