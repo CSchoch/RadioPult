@@ -230,6 +230,7 @@
     <string name="preset_url">Stream address (URL)</string>
     <string name="notice_preset_edited">Favorite %1$d changed</string>
     <string name="error_preset_edit">The radio didn\'t accept the change.</string>
+    <string name="error_favorite_kept">The radio didn\'t delete favorite %1$d.</string>
     <!-- Liste -->
     <plurals name="browse_scan_found">
         <item quantity="one">%d station found so far</item>

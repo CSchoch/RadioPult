@@ -1,6 +1,7 @@
 package de.radiopult.app.fsapi
 
 import android.content.Context
+import android.util.Log
 import android.util.Xml
 import androidx.annotation.StringRes
 import de.radiopult.app.R
@@ -231,6 +232,12 @@ object Nodes {
     const val RSA_PUBLIC_KEY = "netRemote.sys.rsa.publicKey"
 }
 
+/** Tag für `adb logcat -s RadioPult`: Anfragen an das Radio und seine Antworten (ohne PIN). */
+const val LOG_TAG = "RadioPult"
+
+/** Werte dieser Knoten (Passwörter, Formulardaten) kommen nicht ins Log. */
+private val SECRET_NODES = Regex("passphrase|formdata|encformdata", RegexOption.IGNORE_CASE)
+
 /** Höchstens so viele Knoten je GET_MULTIPLE – lange Anfragen mögen manche Radios nicht. */
 private const val MULTIPLE_MAX = 10
 
@@ -324,13 +331,20 @@ class FsApiClient(val host: String, private val pin: String) {
             val conn = url.openConnection() as HttpURLConnection
             conn.connectTimeout = 3000
             conn.readTimeout = 6000
+            val logged = "$op$path$query" + if (SECRET_NODES.containsMatchIn(path)) "&value=…" else extra
             try {
-                when (val code = conn.responseCode) {
+                val code = conn.responseCode
+                val result = when (code) {
                     200 -> conn.inputStream.use { parse(it) }
                     403 -> throw WrongPinException()
                     404 -> emptyList()
                     else -> throw FsApiException(R.string.error_http, code)
                 }
+                Log.d(LOG_TAG, "$logged -> HTTP $code ${result.joinToString { it.status }}")
+                result
+            } catch (e: IOException) {
+                Log.d(LOG_TAG, "$logged -> ${e.javaClass.simpleName}: ${e.message}")
+                throw e
             } finally {
                 conn.disconnect()
             }

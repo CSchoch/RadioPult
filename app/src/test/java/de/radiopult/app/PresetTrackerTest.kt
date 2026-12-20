@@ -89,4 +89,30 @@ class PresetTrackerTest {
         t.onLoaded(1, changed)
         assertFalse(t.needsLoad(1))
     }
+
+    @Test
+    fun rebuildAfterChangeAsksForAFreshListOnce() {
+        val t = PresetTracker()
+        t.onLoaded(1, web)
+        t.onLoaded(1, web)
+        assertFalse(t.needsReset(1))
+        t.invalidate(rebuild = true)
+        assertTrue(t.needsLoad(1))
+        assertTrue(t.needsReset(1))
+        // eine fehlgeschlagene Abfrage hebt den Wunsch nicht auf
+        t.onLoaded(1, null)
+        assertTrue(t.needsReset(1))
+        val deleted = web.map { if (it.key == 1) it.copy(name = "") else it }
+        assertEquals(deleted, t.onLoaded(1, deleted))
+        assertFalse(t.needsReset(1))
+    }
+
+    @Test
+    fun plainInvalidateKeepsTheListWhereItIs() {
+        val t = PresetTracker()
+        t.onLoaded(1, web)
+        t.invalidate()
+        assertTrue(t.needsLoad(1))
+        assertFalse(t.needsReset(1))
+    }
 }
