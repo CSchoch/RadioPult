@@ -13,13 +13,15 @@
   <img src="fastlane/metadata/android/en-US/images/phoneScreenshots/2.png" width="200" alt="Station list">
   <img src="fastlane/metadata/android/en-US/images/phoneScreenshots/3.png" width="200" alt="Editing presets">
   <img src="fastlane/metadata/android/en-US/images/phoneScreenshots/4.png" width="200" alt="Equalizer">
+  <img src="fastlane/metadata/android/en-US/images/phoneScreenshots/5.png" width="200" alt="Radios on the network">
+  <img src="fastlane/metadata/android/en-US/images/phoneScreenshots/6.png" width="200" alt="Radio settings">
 </p>
 
 ## Which radios work?
 
 Any radio that works with **UNDOK** should work with RadioPult. These radios use a Frontier Silicon module (for example Venice 6.5 / Venice X) and its network remote interface (FSAPI / "NetRemote"). They are sold by many brands, for example **Hama, Medion, Roberts, Technisat, Sangean, Silvercrest, Blaupunkt, Auna** and others. If your radio has a menu item like *Network › NetRemote PIN Setup*, it is very likely supported.
 
-Did RadioPult work (or not work) with your radio? Please [open an issue](https://github.com/CSchoch/RadioPult/issues) with the model name, so others can find it.
+Did RadioPult work (or not work) with your radio? Please [open an issue](https://github.com/CSchoch/RadioPult/issues) with the model name, so others can find it. If something doesn't work, a [diagnostic log](#reporting-a-problem) helps a lot.
 
 ## Features
 
@@ -28,15 +30,16 @@ Did RadioPult work (or not work) with your radio? Please [open an issue](https:/
 - Power on / standby, source (internet radio, DAB, FM, Bluetooth, AUX …), volume and mute; the phone's volume buttons control the radio
 - Play / stop, next / previous, shuffle, repeat and a seek bar where the source supports them; station name, track info, more details and station logo
 - FM: frequency display, tuning slider and steps, station search up / down
-- Presets (favorites): recall, see which one is playing, save the current station or any station from the list, rename, change the stream address, delete, reorder
+- Presets (favorites): recall, see which one is playing, save the current station or any station from the list, rename, change the stream address, delete, reorder. Some radios can't delete or move favorites over the network (for example the DAB 9000CDi with older firmware): there the app hides those buttons and explains how to overwrite a slot instead
 - Station list for internet radio and DAB (with search, DAB scan with live count), CD track list, USB / music browsing, context menus and sign-in forms of the radio's services
 - Multiroom groups (create, add and remove radios, volume of all and of each) and stereo pairs
 - Play music from the phone on the radio (UPnP)
 - Bluetooth: make the radio visible for pairing, see paired devices
 - Optional media notification with lock-screen controls (off by default, *Settings › Controls in notification*)
 - Equalizer presets, custom bass / treble and loudness
-- Settings: device and network info, rename radio, language, sleep timer, date and time (time zone, daylight saving time, phone time), internet radio quality, delay for external speakers, find radio (plays a tone), factory reset
+- Settings: device and network info, rename radio, language, sleep timer, date and time (time zone, daylight saving time, phone time), internet radio quality, delay for external speakers, find radio (plays a tone), factory reset, share a diagnostic log for bug reports
 - Remembers the last radio and its PIN and reconnects on start
+- App in English and German (follows the phone language), light and dark theme
 - No account, no ads, no tracking: the app controls the radio directly in your local network (only station logos are loaded from the address the radio reports)
 
 Not included (compared to UNDOK): alarms, firmware updates, Spotify Connect and other streaming apps. RadioPult is Android only (Android 8.0 or newer); there is no iPhone version.
@@ -45,7 +48,87 @@ Not included (compared to UNDOK): alarms, firmware updates, Spotify Connect and 
 
 - Phone and radio must be on the **same Wi-Fi**.
 - The **PIN** is `1234` on most radios. You can find it on the radio under *Settings › Network › NetRemote PIN Setup*.
+- **New radio:** tap *New radio* in the device list. The radio must be in setup mode (new or after a factory reset, or on the radio *Network › Network wizard*). From Android 10 the app connects to the radio's setup Wi-Fi itself; on older phones connect to "Setup …" once in the Wi-Fi settings.
 - If the radio is not found automatically, look up its IP address on the radio (*Network › View settings*) or in your router and enter it manually.
+
+## Reporting a problem
+
+If something doesn't work with your radio, please [open an issue](https://github.com/CSchoch/RadioPult/issues) with the radio's model name and attach a diagnostic log:
+
+1. Connect to the radio and do what goes wrong (for example delete a favorite or open a list).
+2. Without closing the app, open *Settings › Share diagnostic log*.
+3. Choose where to send it, for example e-mail, a messenger or Save to Drive, and attach the text to the issue.
+
+The log shows what the app asked the radio and what the radio answered, so the problem can be found without a USB cable or developer tools. It holds:
+
+- the RadioPult version, the Android version and the phone model, and the radio's model and firmware version
+- the last 600 requests to the radio, each with the time, the command and the radio's answer (OK, error or no answer); also the favorites list each time the app reads it from the radio
+- names the app sends or reads, such as station, favorite and list entry names, or a new name for the radio
+
+It does **not** contain the PIN, Wi-Fi passwords or the data of sign-in forms. The log is only kept in memory while the app is running: it is not saved, not sent anywhere by itself, and starts empty the next time the app starts. Nothing leaves the phone until you share it.
+
+Developers can see the same lines live with `adb logcat -s RadioPult`.
+
+## Building the app
+
+1. Install **Android Studio**: https://developer.android.com/studio
+2. Unpack the `RadioPult` folder and open it in Android Studio with **File › Open**.
+3. Wait until the "Gradle sync" has finished (it downloads quite a lot the first time). If Android Studio suggests upgrading the Android Gradle plugin, you can decline.
+4. Either:
+   - **Straight to the phone:** turn on developer options and USB debugging on the phone, connect it by USB, choose the device at the top and tap ▶ **Run**.
+   - **As an APK file:** **Build › Build App Bundle(s) / APK(s) › Build APK(s)**. The file is then at `app/build/outputs/apk/debug/app-debug.apk` (it installs as "RadioPult Test" next to the release app). Copy it to the phone and open it (allow installing from unknown sources).
+
+## Technology
+
+- Kotlin, Jetpack Compose, Material 3, minSdk 26 (Android 8.0)
+- Radios are found via SSDP and controlled through their HTTP interface (`/fsapi/GET|SET|LIST_GET_NEXT/...`), with no extra libraries
+- Code: `app/src/main/java/de/radiopult/app/`
+  - `fsapi/FsApiClient.kt`: interface to the radio
+  - `fsapi/Discovery.kt`: finding radios
+  - `fsapi/DebugLog.kt`: the latest requests to the radio for the diagnostic log (without PIN, passwords or form data)
+  - `fsapi/RadioSetup.kt`: first-time setup (Wi-Fi scan, password encryption)
+  - `setup/`: setup Wi-Fi and the setup flow
+  - `RadioViewModel.kt`: state and commands
+  - `PresetTracker.kt`: reads the favorites list again after a change until it is stable
+  - `RadioName.kt`: keeps saved radio names when discovery only returns a placeholder
+  - `Multiroom.kt`: multiroom groups and stereo pairs
+  - `RadioService.kt`: media notification (optional) and background for music from the phone
+  - `localmusic/`: music from the phone: media library, small HTTP server, UPnP control of the radio
+  - `fsapi/Values.kt`: makes the radio's raw values readable (IP address, languages, time sources)
+  - `ui/`: screens (`EqualizerSheet.kt` equalizer, `SettingsScreens.kt` settings, `FavoritesScreen.kt` editing favorites, `BrowseScreen.kt` station / track list, `DevicesScreen.kt` device list, `RemoteScreen.kt` remote, `SetupScreen.kt` first-time setup, `MultiroomScreen.kt` multiroom, `BluetoothScreen.kt` Bluetooth, `LocalMusicScreen.kt` music from the phone)
+
+## Releases (building the APK automatically)
+
+The workflow `.github/workflows/release.yml` builds a release APK for every tag `v*`/`V*` and attaches it to a GitHub release.
+
+1. In `app/build.gradle.kts`, raise `versionCode` by 1 and set `versionName` to the new version (for example `1.8.0`). F-Droid builds the app from the tag's source code and reads the version from there.
+2. Optional: write the changes for the store pages in `fastlane/metadata/android/en-US/changelogs/<versionCode>.txt` and `de-DE/changelogs/<versionCode>.txt`, at most 500 characters per file (the store pages' limit).
+3. Commit, then tag:
+
+```
+git tag V1.8.0
+git push origin V1.8.0
+```
+
+Or enter a tag under **Actions › Release APK › Run workflow**. If the tag does not match `versionName`, the workflow stops.
+
+For later versions to install as updates over an installed app, a fixed signing key is needed. Create it once and store it as repository secrets (**Settings › Secrets and variables › Actions**):
+
+```
+keytool -genkeypair -v -keystore radiopult.jks -alias radiopult -keyalg RSA -keysize 2048 -validity 10000
+base64 -w0 radiopult.jks   # output -> RADIOPULT_KEYSTORE_BASE64
+```
+
+| Secret | Content |
+|---|---|
+| `RADIOPULT_KEYSTORE_BASE64` | keystore file, base64-encoded |
+| `RADIOPULT_KEYSTORE_PASSWORD` | keystore password |
+| `RADIOPULT_KEY_ALIAS` | alias, for example `radiopult` |
+| `RADIOPULT_KEY_PASSWORD` | key password |
+
+Without these secrets the workflow stops instead of publishing an APK with a changing key that would not install as an update over the installed app. Keep the keystore file and the passwords safe: with a new key the app has to be uninstalled once (which loses the saved PINs).
+
+Test builds (`assembleDebug`) are signed with the checked-in `app/debug.keystore` and install as a separate app "RadioPult Test" (`de.radiopult.app.debug`). They update each other wherever they were built and don't get in the way of the release app.
 
 ## License
 
@@ -66,6 +149,8 @@ Eigene Android-Fernbedienung für WLAN-Radios mit Frontier-Silicon-Modul (die Ge
   <img src="fastlane/metadata/android/de-DE/images/phoneScreenshots/2.png" width="200" alt="Senderliste">
   <img src="fastlane/metadata/android/de-DE/images/phoneScreenshots/3.png" width="200" alt="Favoriten bearbeiten">
   <img src="fastlane/metadata/android/de-DE/images/phoneScreenshots/4.png" width="200" alt="Equalizer">
+  <img src="fastlane/metadata/android/de-DE/images/phoneScreenshots/5.png" width="200" alt="Radios im WLAN">
+  <img src="fastlane/metadata/android/de-DE/images/phoneScreenshots/6.png" width="200" alt="Einstellungen des Radios">
 </p>
 
 ### Was die App kann
@@ -79,17 +164,38 @@ Eigene Android-Fernbedienung für WLAN-Radios mit Frontier-Silicon-Modul (die Ge
 - Anzeige von Sender, Titel/Info-Text, mehr Infos zum Titel und Senderlogo
 - UKW: Frequenz anzeigen, per Schieber oder schrittweise einstellen, Sendersuche auf/ab
 - Favoriten (Presets) der aktuellen Quelle anzeigen und abrufen, der laufende ist markiert
-- Favoriten bearbeiten: aktuellen Sender oder direkt einen Sender aus der Senderliste (☆) auf einem Platz speichern, umbenennen, Stream-Adresse ändern, löschen, Reihenfolge ändern
+- Favoriten bearbeiten: aktuellen Sender oder direkt einen Sender aus der Senderliste (☆) auf einem Platz speichern, umbenennen, Stream-Adresse ändern, löschen, Reihenfolge ändern. Manche Radios können Favoriten nicht übers Netzwerk löschen oder verschieben (z. B. das DAB 9000CDi mit älterer Firmware): Dort blendet die App diese Knöpfe aus und erklärt, wie man einen Platz stattdessen überschreibt
 - Senderliste für Internetradio und DAB (inkl. Suche und DAB-Sendersuchlauf mit Zähler), Titelliste für CD, Durchsuchen von USB/Musik, Kontextmenüs und Anmeldeformulare der Dienste im Radio
 - Multiroom-Gruppen (anlegen, Radios hinzufügen/entfernen, Lautstärke aller und einzeln) und Stereopaare
 - Musik vom Handy auf dem Radio abspielen (UPnP)
 - Bluetooth: Radio zum Koppeln sichtbar machen, gekoppelte Geräte sehen
 - Auf Wunsch Medien-Benachrichtigung mit Steuerung auf dem Sperrbildschirm (ab Werk aus, *Einstellungen › Steuerung in der Benachrichtigung*)
-- Einstellungen: Geräte- und Netzwerkinfos (Modell, Firmware, IP, DHCP, Gateway, DNS, MAC, WLAN und Signalstärke), Radio umbenennen, Sprache, Sleep-Timer, Datum & Uhrzeit (12/24 Stunden, Zeitquelle, Zeitzone, Sommerzeit, Uhrzeit vom Handy), Qualität Internetradio, Verzögerung externer Lautsprecher, Radio finden (Suchton), Werkseinstellungen
+- Einstellungen: Geräte- und Netzwerkinfos (Modell, Firmware, IP, DHCP, Gateway, DNS, MAC, WLAN und Signalstärke), Radio umbenennen, Sprache, Sleep-Timer, Datum & Uhrzeit (12/24 Stunden, Zeitquelle, Zeitzone, Sommerzeit, Uhrzeit vom Handy), Qualität Internetradio, Verzögerung externer Lautsprecher, Radio finden (Suchton), Werkseinstellungen, Diagnoseprotokoll für Fehlerberichte teilen
 - Equalizer: Klang-Preset wählen (Normal, Jazz, Rock …), im eigenen Preset („My EQ“) Bass/Höhen und Loudness einstellen
 - Merkt sich das zuletzt genutzte Radio und die PIN: beim Start verbindet die App sich direkt mit dem letzten Radio, bekannte Radios verbinden per Antippen ohne PIN-Abfrage (PIN ändern: Radio lange gedrückt halten)
+- App auf Deutsch und Englisch (richtet sich nach der Sprache des Handys), helles und dunkles Design
 
 Nicht enthalten (im Vergleich zu UNDOK): Wecker, Firmware-Updates, Spotify Connect und andere Streaming-Apps.
+
+Funktioniert etwas nicht mit deinem Radio? Bitte [ein Issue anlegen](https://github.com/CSchoch/RadioPult/issues) mit dem Modellnamen und ein [Diagnoseprotokoll](#problem-melden) anhängen.
+
+### Problem melden
+
+Funktioniert etwas mit deinem Radio nicht, hilft ein Diagnoseprotokoll beim Issue sehr:
+
+1. Mit dem Radio verbinden und das tun, was schiefgeht (z. B. einen Favoriten löschen oder eine Liste öffnen).
+2. Ohne die App zu schließen *Einstellungen › Diagnoseprotokoll teilen* öffnen.
+3. Auswählen, wohin es gehen soll, z. B. Mail, Messenger oder in Drive speichern, und den Text an das Issue anhängen.
+
+Das Protokoll zeigt, was die App das Radio gefragt und was das Radio geantwortet hat. So lässt sich der Fehler finden, ohne USB-Kabel oder Entwicklerwerkzeuge. Es enthält:
+
+- die Version von RadioPult, die Android-Version und das Handymodell, dazu Modell und Firmware-Version des Radios
+- die letzten 600 Anfragen an das Radio, jeweils mit Uhrzeit, Befehl und Antwort des Radios (OK, Fehler oder keine Antwort); außerdem die Favoritenliste, jedes Mal wenn die App sie vom Radio liest
+- Namen, die die App sendet oder liest, z. B. Sender-, Favoriten- und Listennamen oder einen neuen Namen für das Radio
+
+Es enthält **nicht** die PIN, WLAN-Passwörter oder die Daten von Anmeldeformularen. Das Protokoll liegt nur im Speicher, solange die App läuft: Es wird nicht gespeichert, nicht von selbst verschickt und ist beim nächsten Start der App wieder leer. Es verlässt das Handy erst, wenn du es teilst.
+
+Entwickler sehen dieselben Zeilen live mit `adb logcat -s RadioPult`.
 
 ### So baust du die App
 
@@ -104,7 +210,7 @@ Nicht enthalten (im Vergleich zu UNDOK): Wecker, Firmware-Updates, Spotify Conne
 
 - Handy und Radio müssen im **selben WLAN** sein.
 - Die **PIN** ist bei den meisten Geräten `1234`. Am Radio steht sie meist unter *Einstellungen › Netzwerk › NetRemote PIN-Einstellungen*.
-- **Neues Radio:** In der Geräteliste auf „Neues Radio einrichten“ tippen. Das Radio muss im Setup-Modus sein (neu bzw. nach dem Zurücksetzen, oder am Radio *Netzwerk › Netzwerkassistent*). Ab Android 10 verbindet sich die App selbst mit dem Setup-WLAN, sonst einmal in den WLAN-Einstellungen mit „Setup …“ verbinden.
+- **Neues Radio:** In der Geräteliste auf „Neues Radio“ tippen. Das Radio muss im Setup-Modus sein (neu bzw. nach dem Zurücksetzen, oder am Radio *Netzwerk › Netzwerkassistent*). Ab Android 10 verbindet sich die App selbst mit dem Setup-WLAN, sonst einmal in den WLAN-Einstellungen mit „Setup …“ verbinden.
 - Wird das Radio nicht automatisch gefunden: IP-Adresse am Radio nachsehen (*Netzwerk › Einstellungen anzeigen*) oder im Router und manuell eingeben.
 
 ### Technik
@@ -114,26 +220,29 @@ Nicht enthalten (im Vergleich zu UNDOK): Wecker, Firmware-Updates, Spotify Conne
 - Code: `app/src/main/java/de/radiopult/app/`
   - `fsapi/FsApiClient.kt` – Schnittstelle zum Radio
   - `fsapi/Discovery.kt` – Gerätesuche
+  - `fsapi/DebugLog.kt` – die letzten Anfragen ans Radio für das Diagnoseprotokoll (ohne PIN, Passwörter und Formulardaten)
   - `fsapi/RadioSetup.kt` – Ersteinrichtung (WLAN-Suche, Passwort-Verschlüsselung)
   - `setup/` – Setup-WLAN und Ablauf der Einrichtung
   - `RadioViewModel.kt` – Zustand und Befehle
+  - `PresetTracker.kt` – Favoritenliste nach Änderungen neu einlesen, bis sie stabil ist
+  - `RadioName.kt` – gespeicherte Radionamen behalten, wenn die Suche nur einen Platzhalter liefert
   - `Multiroom.kt` – Multiroom-Gruppen und Stereopaare
   - `RadioService.kt` – Medien-Benachrichtigung (optional) und Hintergrund für Musik vom Handy
   - `localmusic/` – Musik vom Handy: Medienbibliothek, kleiner HTTP-Server, UPnP-Steuerung des Radios
   - `fsapi/Values.kt` – Rohwerte des Radios lesbar machen (IP-Adresse, Sprachen, Zeitquellen)
-  - `ui/` – Bildschirme (`EqualizerSheet.kt` – Equalizer, `SettingsScreens.kt` – Einstellungen, `FavoritesScreen.kt` – Favoriten bearbeiten, `BrowseScreen.kt` – Sender-/Titelliste)
+  - `ui/` – Bildschirme (`EqualizerSheet.kt` – Equalizer, `SettingsScreens.kt` – Einstellungen, `FavoritesScreen.kt` – Favoriten bearbeiten, `BrowseScreen.kt` – Sender-/Titelliste, `DevicesScreen.kt` – Geräteliste, `RemoteScreen.kt` – Fernbedienung, `SetupScreen.kt` – Ersteinrichtung, `MultiroomScreen.kt` – Multiroom, `BluetoothScreen.kt` – Bluetooth, `LocalMusicScreen.kt` – Musik vom Handy)
 
 ### Releases (APK automatisch bauen)
 
 Der Workflow `.github/workflows/release.yml` baut bei jedem Tag `v*`/`V*` ein Release-APK und hängt es an ein GitHub-Release.
 
-1. In `app/build.gradle.kts` `versionCode` um 1 erhöhen und `versionName` auf die neue Version setzen (z. B. `1.6.0`). F-Droid baut die App aus dem Quellcode des Tags und liest die Version von dort.
-2. Optional: Änderungen für die Store-Seiten in `fastlane/metadata/android/de-DE/changelogs/<versionCode>.txt` und `en-US/changelogs/<versionCode>.txt` eintragen.
+1. In `app/build.gradle.kts` `versionCode` um 1 erhöhen und `versionName` auf die neue Version setzen (z. B. `1.8.0`). F-Droid baut die App aus dem Quellcode des Tags und liest die Version von dort.
+2. Optional: Änderungen für die Store-Seiten in `fastlane/metadata/android/de-DE/changelogs/<versionCode>.txt` und `en-US/changelogs/<versionCode>.txt` eintragen, je Datei höchstens 500 Zeichen (Grenze der Store-Seiten).
 3. Committen, dann taggen:
 
 ```
-git tag V1.6.0
-git push origin V1.6.0
+git tag V1.8.0
+git push origin V1.8.0
 ```
 
 Alternativ unter **Actions › Release APK › Run workflow** einen Tag eingeben. Passt der Tag nicht zu `versionName`, bricht der Workflow ab.
