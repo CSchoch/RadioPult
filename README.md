@@ -13,13 +13,15 @@
   <img src="fastlane/metadata/android/en-US/images/phoneScreenshots/2.png" width="200" alt="Station list">
   <img src="fastlane/metadata/android/en-US/images/phoneScreenshots/3.png" width="200" alt="Editing presets">
   <img src="fastlane/metadata/android/en-US/images/phoneScreenshots/4.png" width="200" alt="Equalizer">
+  <img src="fastlane/metadata/android/en-US/images/phoneScreenshots/5.png" width="200" alt="Radios on the network">
+  <img src="fastlane/metadata/android/en-US/images/phoneScreenshots/6.png" width="200" alt="Radio settings">
 </p>
 
 ## Which radios work?
 
 Any radio that works with **UNDOK** should work with RadioPult. These radios use a Frontier Silicon module (for example Venice 6.5 / Venice X) and its network remote interface (FSAPI / "NetRemote"). They are sold by many brands, for example **Hama, Medion, Roberts, Technisat, Sangean, Silvercrest, Blaupunkt, Auna** and others. If your radio has a menu item like *Network › NetRemote PIN Setup*, it is very likely supported.
 
-Did RadioPult work (or not work) with your radio? Please [open an issue](https://github.com/CSchoch/RadioPult/issues) with the model name, so others can find it.
+Did RadioPult work (or not work) with your radio? Please [open an issue](https://github.com/CSchoch/RadioPult/issues) with the model name, so others can find it. If something doesn't work, please attach the log from *Settings › Share diagnostic log*: it shows what the radio answered and contains no PIN or passwords.
 
 ## Features
 
@@ -28,15 +30,16 @@ Did RadioPult work (or not work) with your radio? Please [open an issue](https:/
 - Power on / standby, source (internet radio, DAB, FM, Bluetooth, AUX …), volume and mute; the phone's volume buttons control the radio
 - Play / stop, next / previous, shuffle, repeat and a seek bar where the source supports them; station name, track info, more details and station logo
 - FM: frequency display, tuning slider and steps, station search up / down
-- Presets (favorites): recall, see which one is playing, save the current station or any station from the list, rename, change the stream address, delete, reorder
+- Presets (favorites): recall, see which one is playing, save the current station or any station from the list, rename, change the stream address, delete, reorder. Some radios can't delete or move favorites over the network (for example the DAB 9000CDi with older firmware): there the app hides those buttons and explains how to overwrite a slot instead
 - Station list for internet radio and DAB (with search, DAB scan with live count), CD track list, USB / music browsing, context menus and sign-in forms of the radio's services
 - Multiroom groups (create, add and remove radios, volume of all and of each) and stereo pairs
 - Play music from the phone on the radio (UPnP)
 - Bluetooth: make the radio visible for pairing, see paired devices
 - Optional media notification with lock-screen controls (off by default, *Settings › Controls in notification*)
 - Equalizer presets, custom bass / treble and loudness
-- Settings: device and network info, rename radio, language, sleep timer, date and time (time zone, daylight saving time, phone time), internet radio quality, delay for external speakers, find radio (plays a tone), factory reset
+- Settings: device and network info, rename radio, language, sleep timer, date and time (time zone, daylight saving time, phone time), internet radio quality, delay for external speakers, find radio (plays a tone), factory reset, share a diagnostic log for bug reports
 - Remembers the last radio and its PIN and reconnects on start
+- App in English and German (follows the phone language), light and dark theme
 - No account, no ads, no tracking: the app controls the radio directly in your local network (only station logos are loaded from the address the radio reports)
 
 Not included (compared to UNDOK): alarms, firmware updates, Spotify Connect and other streaming apps. RadioPult is Android only (Android 8.0 or newer); there is no iPhone version.
@@ -66,6 +69,8 @@ Eigene Android-Fernbedienung für WLAN-Radios mit Frontier-Silicon-Modul (die Ge
   <img src="fastlane/metadata/android/de-DE/images/phoneScreenshots/2.png" width="200" alt="Senderliste">
   <img src="fastlane/metadata/android/de-DE/images/phoneScreenshots/3.png" width="200" alt="Favoriten bearbeiten">
   <img src="fastlane/metadata/android/de-DE/images/phoneScreenshots/4.png" width="200" alt="Equalizer">
+  <img src="fastlane/metadata/android/de-DE/images/phoneScreenshots/5.png" width="200" alt="Radios im WLAN">
+  <img src="fastlane/metadata/android/de-DE/images/phoneScreenshots/6.png" width="200" alt="Einstellungen des Radios">
 </p>
 
 ### Was die App kann
@@ -79,17 +84,20 @@ Eigene Android-Fernbedienung für WLAN-Radios mit Frontier-Silicon-Modul (die Ge
 - Anzeige von Sender, Titel/Info-Text, mehr Infos zum Titel und Senderlogo
 - UKW: Frequenz anzeigen, per Schieber oder schrittweise einstellen, Sendersuche auf/ab
 - Favoriten (Presets) der aktuellen Quelle anzeigen und abrufen, der laufende ist markiert
-- Favoriten bearbeiten: aktuellen Sender oder direkt einen Sender aus der Senderliste (☆) auf einem Platz speichern, umbenennen, Stream-Adresse ändern, löschen, Reihenfolge ändern
+- Favoriten bearbeiten: aktuellen Sender oder direkt einen Sender aus der Senderliste (☆) auf einem Platz speichern, umbenennen, Stream-Adresse ändern, löschen, Reihenfolge ändern. Manche Radios können Favoriten nicht übers Netzwerk löschen oder verschieben (z. B. das DAB 9000CDi mit älterer Firmware): Dort blendet die App diese Knöpfe aus und erklärt, wie man einen Platz stattdessen überschreibt
 - Senderliste für Internetradio und DAB (inkl. Suche und DAB-Sendersuchlauf mit Zähler), Titelliste für CD, Durchsuchen von USB/Musik, Kontextmenüs und Anmeldeformulare der Dienste im Radio
 - Multiroom-Gruppen (anlegen, Radios hinzufügen/entfernen, Lautstärke aller und einzeln) und Stereopaare
 - Musik vom Handy auf dem Radio abspielen (UPnP)
 - Bluetooth: Radio zum Koppeln sichtbar machen, gekoppelte Geräte sehen
 - Auf Wunsch Medien-Benachrichtigung mit Steuerung auf dem Sperrbildschirm (ab Werk aus, *Einstellungen › Steuerung in der Benachrichtigung*)
-- Einstellungen: Geräte- und Netzwerkinfos (Modell, Firmware, IP, DHCP, Gateway, DNS, MAC, WLAN und Signalstärke), Radio umbenennen, Sprache, Sleep-Timer, Datum & Uhrzeit (12/24 Stunden, Zeitquelle, Zeitzone, Sommerzeit, Uhrzeit vom Handy), Qualität Internetradio, Verzögerung externer Lautsprecher, Radio finden (Suchton), Werkseinstellungen
+- Einstellungen: Geräte- und Netzwerkinfos (Modell, Firmware, IP, DHCP, Gateway, DNS, MAC, WLAN und Signalstärke), Radio umbenennen, Sprache, Sleep-Timer, Datum & Uhrzeit (12/24 Stunden, Zeitquelle, Zeitzone, Sommerzeit, Uhrzeit vom Handy), Qualität Internetradio, Verzögerung externer Lautsprecher, Radio finden (Suchton), Werkseinstellungen, Diagnoseprotokoll für Fehlerberichte teilen
 - Equalizer: Klang-Preset wählen (Normal, Jazz, Rock …), im eigenen Preset („My EQ“) Bass/Höhen und Loudness einstellen
 - Merkt sich das zuletzt genutzte Radio und die PIN: beim Start verbindet die App sich direkt mit dem letzten Radio, bekannte Radios verbinden per Antippen ohne PIN-Abfrage (PIN ändern: Radio lange gedrückt halten)
+- App auf Deutsch und Englisch (richtet sich nach der Sprache des Handys), helles und dunkles Design
 
 Nicht enthalten (im Vergleich zu UNDOK): Wecker, Firmware-Updates, Spotify Connect und andere Streaming-Apps.
+
+Funktioniert etwas nicht mit deinem Radio? Bitte [ein Issue anlegen](https://github.com/CSchoch/RadioPult/issues) mit dem Modellnamen und das Protokoll aus *Einstellungen › Diagnoseprotokoll teilen* anhängen (ohne PIN und Passwörter).
 
 ### So baust du die App
 
@@ -114,26 +122,29 @@ Nicht enthalten (im Vergleich zu UNDOK): Wecker, Firmware-Updates, Spotify Conne
 - Code: `app/src/main/java/de/radiopult/app/`
   - `fsapi/FsApiClient.kt` – Schnittstelle zum Radio
   - `fsapi/Discovery.kt` – Gerätesuche
+  - `fsapi/DebugLog.kt` – die letzten Anfragen ans Radio für das Diagnoseprotokoll (ohne PIN, Passwörter und Formulardaten)
   - `fsapi/RadioSetup.kt` – Ersteinrichtung (WLAN-Suche, Passwort-Verschlüsselung)
   - `setup/` – Setup-WLAN und Ablauf der Einrichtung
   - `RadioViewModel.kt` – Zustand und Befehle
+  - `PresetTracker.kt` – Favoritenliste nach Änderungen neu einlesen, bis sie stabil ist
+  - `RadioName.kt` – gespeicherte Radionamen behalten, wenn die Suche nur einen Platzhalter liefert
   - `Multiroom.kt` – Multiroom-Gruppen und Stereopaare
   - `RadioService.kt` – Medien-Benachrichtigung (optional) und Hintergrund für Musik vom Handy
   - `localmusic/` – Musik vom Handy: Medienbibliothek, kleiner HTTP-Server, UPnP-Steuerung des Radios
   - `fsapi/Values.kt` – Rohwerte des Radios lesbar machen (IP-Adresse, Sprachen, Zeitquellen)
-  - `ui/` – Bildschirme (`EqualizerSheet.kt` – Equalizer, `SettingsScreens.kt` – Einstellungen, `FavoritesScreen.kt` – Favoriten bearbeiten, `BrowseScreen.kt` – Sender-/Titelliste)
+  - `ui/` – Bildschirme (`EqualizerSheet.kt` – Equalizer, `SettingsScreens.kt` – Einstellungen, `FavoritesScreen.kt` – Favoriten bearbeiten, `BrowseScreen.kt` – Sender-/Titelliste, `DevicesScreen.kt` – Geräteliste, `RemoteScreen.kt` – Fernbedienung, `SetupScreen.kt` – Ersteinrichtung, `MultiroomScreen.kt` – Multiroom, `BluetoothScreen.kt` – Bluetooth, `LocalMusicScreen.kt` – Musik vom Handy)
 
 ### Releases (APK automatisch bauen)
 
 Der Workflow `.github/workflows/release.yml` baut bei jedem Tag `v*`/`V*` ein Release-APK und hängt es an ein GitHub-Release.
 
-1. In `app/build.gradle.kts` `versionCode` um 1 erhöhen und `versionName` auf die neue Version setzen (z. B. `1.6.0`). F-Droid baut die App aus dem Quellcode des Tags und liest die Version von dort.
-2. Optional: Änderungen für die Store-Seiten in `fastlane/metadata/android/de-DE/changelogs/<versionCode>.txt` und `en-US/changelogs/<versionCode>.txt` eintragen.
+1. In `app/build.gradle.kts` `versionCode` um 1 erhöhen und `versionName` auf die neue Version setzen (z. B. `1.8.0`). F-Droid baut die App aus dem Quellcode des Tags und liest die Version von dort.
+2. Optional: Änderungen für die Store-Seiten in `fastlane/metadata/android/de-DE/changelogs/<versionCode>.txt` und `en-US/changelogs/<versionCode>.txt` eintragen, je Datei höchstens 500 Zeichen (Grenze der Store-Seiten).
 3. Committen, dann taggen:
 
 ```
-git tag V1.6.0
-git push origin V1.6.0
+git tag V1.8.0
+git push origin V1.8.0
 ```
 
 Alternativ unter **Actions › Release APK › Run workflow** einen Tag eingeben. Passt der Tag nicht zu `versionName`, bricht der Workflow ab.
