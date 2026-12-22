@@ -21,7 +21,7 @@
 
 Any radio that works with **UNDOK** should work with RadioPult. These radios use a Frontier Silicon module (for example Venice 6.5 / Venice X) and its network remote interface (FSAPI / "NetRemote"). They are sold by many brands, for example **Hama, Medion, Roberts, Technisat, Sangean, Silvercrest, Blaupunkt, Auna** and others. If your radio has a menu item like *Network › NetRemote PIN Setup*, it is very likely supported.
 
-Did RadioPult work (or not work) with your radio? Please [open an issue](https://github.com/CSchoch/RadioPult/issues) with the model name, so others can find it. If something doesn't work, please attach the log from *Settings › Share diagnostic log*: it shows what the radio answered and contains no PIN or passwords.
+Did RadioPult work (or not work) with your radio? Please [open an issue](https://github.com/CSchoch/RadioPult/issues) with the model name, so others can find it. If something doesn't work, a [diagnostic log](#reporting-a-problem) helps a lot.
 
 ## Features
 
@@ -50,6 +50,24 @@ Not included (compared to UNDOK): alarms, firmware updates, Spotify Connect and 
 - The **PIN** is `1234` on most radios. You can find it on the radio under *Settings › Network › NetRemote PIN Setup*.
 - **New radio:** tap *New radio* in the device list. The radio must be in setup mode (new or after a factory reset, or on the radio *Network › Network wizard*). From Android 10 the app connects to the radio's setup Wi-Fi itself; on older phones connect to "Setup …" once in the Wi-Fi settings.
 - If the radio is not found automatically, look up its IP address on the radio (*Network › View settings*) or in your router and enter it manually.
+
+## Reporting a problem
+
+If something doesn't work with your radio, please [open an issue](https://github.com/CSchoch/RadioPult/issues) with the radio's model name and attach a diagnostic log:
+
+1. Connect to the radio and do what goes wrong (for example delete a favorite or open a list).
+2. Without closing the app, open *Settings › Share diagnostic log*.
+3. Choose where to send it, for example e-mail, a messenger or Save to Drive, and attach the text to the issue.
+
+The log shows what the app asked the radio and what the radio answered, so the problem can be found without a USB cable or developer tools. It holds:
+
+- the RadioPult version, the Android version and the phone model, and the radio's model and firmware version
+- the last 600 requests to the radio, each with the time, the command and the radio's answer (OK, error or no answer); also the favorites list each time the app reads it from the radio
+- names the app sends or reads, such as station, favorite and list entry names, or a new name for the radio
+
+It does **not** contain the PIN, Wi-Fi passwords or the data of sign-in forms. The log is only kept in memory while the app is running: it is not saved, not sent anywhere by itself, and starts empty the next time the app starts. Nothing leaves the phone until you share it.
+
+Developers can see the same lines live with `adb logcat -s RadioPult`.
 
 ## Building the app
 
@@ -159,7 +177,25 @@ Eigene Android-Fernbedienung für WLAN-Radios mit Frontier-Silicon-Modul (die Ge
 
 Nicht enthalten (im Vergleich zu UNDOK): Wecker, Firmware-Updates, Spotify Connect und andere Streaming-Apps.
 
-Funktioniert etwas nicht mit deinem Radio? Bitte [ein Issue anlegen](https://github.com/CSchoch/RadioPult/issues) mit dem Modellnamen und das Protokoll aus *Einstellungen › Diagnoseprotokoll teilen* anhängen (ohne PIN und Passwörter).
+Funktioniert etwas nicht mit deinem Radio? Bitte [ein Issue anlegen](https://github.com/CSchoch/RadioPult/issues) mit dem Modellnamen und ein [Diagnoseprotokoll](#problem-melden) anhängen.
+
+### Problem melden
+
+Funktioniert etwas mit deinem Radio nicht, hilft ein Diagnoseprotokoll beim Issue sehr:
+
+1. Mit dem Radio verbinden und das tun, was schiefgeht (z. B. einen Favoriten löschen oder eine Liste öffnen).
+2. Ohne die App zu schließen *Einstellungen › Diagnoseprotokoll teilen* öffnen.
+3. Auswählen, wohin es gehen soll, z. B. Mail, Messenger oder in Drive speichern, und den Text an das Issue anhängen.
+
+Das Protokoll zeigt, was die App das Radio gefragt und was das Radio geantwortet hat. So lässt sich der Fehler finden, ohne USB-Kabel oder Entwicklerwerkzeuge. Es enthält:
+
+- die Version von RadioPult, die Android-Version und das Handymodell, dazu Modell und Firmware-Version des Radios
+- die letzten 600 Anfragen an das Radio, jeweils mit Uhrzeit, Befehl und Antwort des Radios (OK, Fehler oder keine Antwort); außerdem die Favoritenliste, jedes Mal wenn die App sie vom Radio liest
+- Namen, die die App sendet oder liest, z. B. Sender-, Favoriten- und Listennamen oder einen neuen Namen für das Radio
+
+Es enthält **nicht** die PIN, WLAN-Passwörter oder die Daten von Anmeldeformularen. Das Protokoll liegt nur im Speicher, solange die App läuft: Es wird nicht gespeichert, nicht von selbst verschickt und ist beim nächsten Start der App wieder leer. Es verlässt das Handy erst, wenn du es teilst.
+
+Entwickler sehen dieselben Zeilen live mit `adb logcat -s RadioPult`.
 
 ### So baust du die App
 
