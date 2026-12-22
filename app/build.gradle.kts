@@ -14,8 +14,8 @@ android {
         targetSdk = 35
         // Raise both before tagging a release (tag V<versionName>, see README › Releases).
         // F-Droid builds from the tagged source and reads the version from here.
-        versionCode = 8
-        versionName = "1.7.0"
+        versionCode = 9
+        versionName = "1.7.1"
     }
 
     // Release signing comes from environment variables (set by CI from repository secrets).
