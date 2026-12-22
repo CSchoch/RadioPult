@@ -233,6 +233,8 @@
     <string name="notice_preset_edited">Favorite %1$d changed</string>
     <string name="error_preset_edit">The radio didn\'t accept the change.</string>
     <string name="error_favorite_kept">The radio didn\'t delete favorite %1$d.</string>
+    <string name="error_delete_unsupported">This radio can\'t delete favorites over the network. You can overwrite favorite %1$d: play another station and use “Save current station here”.</string>
+    <string name="favorites_no_delete">This radio can\'t delete favorites over the network. To replace one, play another station and choose “Save current station here”.</string>
     <!-- Liste -->
     <plurals name="browse_scan_found">
         <item quantity="one">%d station found so far</item>

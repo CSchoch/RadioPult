@@ -66,6 +66,9 @@ fun FavoritesScreen(vm: RadioViewModel, onBack: () -> Unit) {
     var editing by remember { mutableStateOf<Preset?>(null) }
     // Name und Adresse ändern nur, wo das Radio es erlaubt (bzw. nichts dazu meldet)
     val editable = s.presetsEditable != false
+    // Löschen und Verschieben nur, wenn das Radio die Befehle kennt (bzw. noch nichts dazu bekannt ist)
+    val deletable = s.presetDelete != false
+    val movable = s.presetMove != false
 
     SubScreen(vm, if (modeLabel.isEmpty()) stringResource(R.string.favorites) else stringResource(R.string.favorites_for_mode, modeLabel), onBack) { pad ->
         LazyColumn(
@@ -79,6 +82,11 @@ fun FavoritesScreen(vm: RadioViewModel, onBack: () -> Unit) {
             }
             if (s.presets.isEmpty()) {
                 item { HintText(stringResource(R.string.favorites_no_slots)) }
+            } else if (!deletable) {
+                item {
+                    HintText(stringResource(R.string.favorites_no_delete))
+                    Spacer(Modifier.height(8.dp))
+                }
             }
             items(s.presets, key = { it.key }) { slot ->
                 val index = s.presets.indexOf(slot)
@@ -89,8 +97,8 @@ fun FavoritesScreen(vm: RadioViewModel, onBack: () -> Unit) {
                     canMoveUp = index > 0,
                     canMoveDown = index < s.presets.lastIndex,
                     onStore = { if (slot.empty) vm.storePreset(slot) else confirmStore = slot },
-                    onDelete = { confirmDelete = slot },
-                    onMove = { delta -> vm.movePreset(slot, delta) },
+                    onDelete = if (deletable) ({ confirmDelete = slot }) else null,
+                    onMove = if (movable) ({ delta -> vm.movePreset(slot, delta) }) else null,
                     onEdit = if (!slot.empty && editable) ({ editing = slot }) else null,
                 )
             }
@@ -169,8 +177,8 @@ private fun PresetSlot(
     canMoveUp: Boolean,
     canMoveDown: Boolean,
     onStore: () -> Unit,
-    onDelete: () -> Unit,
-    onMove: (Int) -> Unit,
+    onDelete: (() -> Unit)?,
+    onMove: ((Int) -> Unit)?,
     onEdit: (() -> Unit)?,
 ) {
     var menu by remember { mutableStateOf(false) }
@@ -208,11 +216,13 @@ private fun PresetSlot(
                     }
                 }
             } else {
-                IconButton(onClick = { onMove(-1) }, enabled = canMoveUp) {
-                    Icon(Icons.Filled.KeyboardArrowUp, contentDescription = stringResource(R.string.move_up))
-                }
-                IconButton(onClick = { onMove(1) }, enabled = canMoveDown) {
-                    Icon(Icons.Filled.KeyboardArrowDown, contentDescription = stringResource(R.string.move_down))
+                if (onMove != null) {
+                    IconButton(onClick = { onMove(-1) }, enabled = canMoveUp) {
+                        Icon(Icons.Filled.KeyboardArrowUp, contentDescription = stringResource(R.string.move_up))
+                    }
+                    IconButton(onClick = { onMove(1) }, enabled = canMoveDown) {
+                        Icon(Icons.Filled.KeyboardArrowDown, contentDescription = stringResource(R.string.move_down))
+                    }
                 }
                 Box {
                     IconButton(onClick = { menu = true }) {
@@ -238,14 +248,16 @@ private fun PresetSlot(
                                 },
                             )
                         }
-                        DropdownMenuItem(
-                            text = { Text(stringResource(R.string.delete)) },
-                            leadingIcon = { Icon(Icons.Filled.Delete, contentDescription = null) },
-                            onClick = {
-                                menu = false
-                                onDelete()
-                            },
-                        )
+                        onDelete?.let { delete ->
+                            DropdownMenuItem(
+                                text = { Text(stringResource(R.string.delete)) },
+                                leadingIcon = { Icon(Icons.Filled.Delete, contentDescription = null) },
+                                onClick = {
+                                    menu = false
+                                    delete()
+                                },
+                            )
+                        }
                     }
                 }
             }

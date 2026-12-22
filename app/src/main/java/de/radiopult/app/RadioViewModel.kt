@@ -97,6 +97,12 @@ data class RadioUi(
     val navigable: Boolean? = null,
     /** Ob sich Favoriten direkt ändern lassen (Name, Adresse; netRemote.nav.caps Bit 2); null = meldet es nicht. */
     val presetsEditable: Boolean? = null,
+    /**
+     * Ob das Radio Favoriten löschen bzw. verschieben kann (netRemote.nav.preset.delete / .swap);
+     * ältere Radios (z. B. FS2026 mit Firmware V2.14) kennen beides nicht. null = noch unbekannt.
+     */
+    val presetDelete: Boolean? = null,
+    val presetMove: Boolean? = null,
     /** Fähigkeiten der laufenden Quelle; null = meldet das Radio nicht (dann alles anbieten). */
     val caps: PlayCaps? = null,
     val shuffle: Boolean? = null,
@@ -533,7 +539,14 @@ class RadioViewModel(app: Application) : AndroidViewModel(app) {
         val range = if (lower != null && upper != null && upper > lower) {
             FmRange(lower, upper, fm[Nodes.FM_STEP]?.trim()?.toIntOrNull()?.takeIf { it > 0 } ?: 50)
         } else null
-        ui = ui.copy(volumeMax = (steps - 1).coerceAtLeast(1), modes = modes, fmRange = range)
+        // fehlt der Knoten, antwortet das Radio FS_NODE_DOES_NOT_EXIST – dann Löschen/Verschieben gar nicht anbieten
+        val delete = runCatching { c.has(Nodes.PRESET_DELETE) }.getOrNull()
+        val move = runCatching { c.has(Nodes.PRESET_SWAP) }.getOrNull()
+        DebugLog.d("preset caps: delete=$delete move=$move")
+        ui = ui.copy(
+            volumeMax = (steps - 1).coerceAtLeast(1), modes = modes, fmRange = range,
+            presetDelete = delete, presetMove = move,
+        )
     }
 
     /** Favoriten der Quelle [mode] laden; bis die Liste zweimal gleich ankommt, bei jeder Abfrage erneut. */
@@ -885,14 +898,30 @@ class RadioViewModel(app: Application) : AndroidViewModel(app) {
 
     fun deletePreset(slot: Preset) {
         DebugLog.d("delete favorite key=${slot.key} name=${slot.name} mode=${ui.modeKey}")
+        val c = client ?: return
+        val before = ui.presets
         ui = ui.copy(presets = ui.presets.map { if (it.key == slot.key) it.copy(name = "") else it })
-        presetCommand(
-            str(R.string.notice_favorite_deleted, slot.key + 1),
-            failed = str(R.string.error_favorite_kept, slot.key + 1),
-            rebuild = true,
-        ) {
-            it.set(Nodes.NAV_STATE, "1")
-            it.set(Nodes.PRESET_DELETE, slot.key.toString()) && awaitPresetCleared(it, slot.key)
+        viewModelScope.launch {
+            try {
+                c.set(Nodes.NAV_STATE, "1")
+                if (!c.has(Nodes.PRESET_DELETE)) {
+                    // das Radio kennt den Befehl nicht: gleich zurücknehmen und sagen, warum
+                    ui = ui.copy(presets = before, presetDelete = false)
+                    notice = str(R.string.error_delete_unsupported, slot.key + 1)
+                    return@launch
+                }
+            } catch (e: IOException) {
+                ui = ui.copy(presets = before)
+                notice = describe(e, R.string.error_command_failed)
+                return@launch
+            }
+            presetCommand(
+                str(R.string.notice_favorite_deleted, slot.key + 1),
+                failed = str(R.string.error_favorite_kept, slot.key + 1),
+                rebuild = true,
+            ) {
+                it.set(Nodes.PRESET_DELETE, slot.key.toString()) && awaitPresetCleared(it, slot.key)
+            }
         }
     }
 

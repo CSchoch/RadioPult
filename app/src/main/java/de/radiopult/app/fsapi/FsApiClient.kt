@@ -288,6 +288,9 @@ class FsApiClient(val host: String, private val pin: String) {
         return nodes.filterNot { it in missing }.mapNotNull { n -> get(n)?.let { n to it } }.toMap()
     }
 
+    /** Kennt das Radio diesen Knoten? Nur FS_NODE_DOES_NOT_EXIST (bzw. HTTP 404) heißt nein. */
+    suspend fun has(node: String): Boolean = call("GET", node).status != "FS_NODE_DOES_NOT_EXIST"
+
     suspend fun set(node: String, value: String): Boolean =
         call("SET", node, extra = "&value=${enc(value)}").status == "FS_OK"
 
