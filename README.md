@@ -48,7 +48,69 @@ Not included (compared to UNDOK): alarms, firmware updates, Spotify Connect and 
 
 - Phone and radio must be on the **same Wi-Fi**.
 - The **PIN** is `1234` on most radios. You can find it on the radio under *Settings › Network › NetRemote PIN Setup*.
+- **New radio:** tap *New radio* in the device list. The radio must be in setup mode (new or after a factory reset, or on the radio *Network › Network wizard*). From Android 10 the app connects to the radio's setup Wi-Fi itself; on older phones connect to "Setup …" once in the Wi-Fi settings.
 - If the radio is not found automatically, look up its IP address on the radio (*Network › View settings*) or in your router and enter it manually.
+
+## Building the app
+
+1. Install **Android Studio**: https://developer.android.com/studio
+2. Unpack the `RadioPult` folder and open it in Android Studio with **File › Open**.
+3. Wait until the "Gradle sync" has finished (it downloads quite a lot the first time). If Android Studio suggests upgrading the Android Gradle plugin, you can decline.
+4. Either:
+   - **Straight to the phone:** turn on developer options and USB debugging on the phone, connect it by USB, choose the device at the top and tap ▶ **Run**.
+   - **As an APK file:** **Build › Build App Bundle(s) / APK(s) › Build APK(s)**. The file is then at `app/build/outputs/apk/debug/app-debug.apk` (it installs as "RadioPult Test" next to the release app). Copy it to the phone and open it (allow installing from unknown sources).
+
+## Technology
+
+- Kotlin, Jetpack Compose, Material 3, minSdk 26 (Android 8.0)
+- Radios are found via SSDP and controlled through their HTTP interface (`/fsapi/GET|SET|LIST_GET_NEXT/...`), with no extra libraries
+- Code: `app/src/main/java/de/radiopult/app/`
+  - `fsapi/FsApiClient.kt`: interface to the radio
+  - `fsapi/Discovery.kt`: finding radios
+  - `fsapi/DebugLog.kt`: the latest requests to the radio for the diagnostic log (without PIN, passwords or form data)
+  - `fsapi/RadioSetup.kt`: first-time setup (Wi-Fi scan, password encryption)
+  - `setup/`: setup Wi-Fi and the setup flow
+  - `RadioViewModel.kt`: state and commands
+  - `PresetTracker.kt`: reads the favorites list again after a change until it is stable
+  - `RadioName.kt`: keeps saved radio names when discovery only returns a placeholder
+  - `Multiroom.kt`: multiroom groups and stereo pairs
+  - `RadioService.kt`: media notification (optional) and background for music from the phone
+  - `localmusic/`: music from the phone: media library, small HTTP server, UPnP control of the radio
+  - `fsapi/Values.kt`: makes the radio's raw values readable (IP address, languages, time sources)
+  - `ui/`: screens (`EqualizerSheet.kt` equalizer, `SettingsScreens.kt` settings, `FavoritesScreen.kt` editing favorites, `BrowseScreen.kt` station / track list, `DevicesScreen.kt` device list, `RemoteScreen.kt` remote, `SetupScreen.kt` first-time setup, `MultiroomScreen.kt` multiroom, `BluetoothScreen.kt` Bluetooth, `LocalMusicScreen.kt` music from the phone)
+
+## Releases (building the APK automatically)
+
+The workflow `.github/workflows/release.yml` builds a release APK for every tag `v*`/`V*` and attaches it to a GitHub release.
+
+1. In `app/build.gradle.kts`, raise `versionCode` by 1 and set `versionName` to the new version (for example `1.8.0`). F-Droid builds the app from the tag's source code and reads the version from there.
+2. Optional: write the changes for the store pages in `fastlane/metadata/android/en-US/changelogs/<versionCode>.txt` and `de-DE/changelogs/<versionCode>.txt`, at most 500 characters per file (the store pages' limit).
+3. Commit, then tag:
+
+```
+git tag V1.8.0
+git push origin V1.8.0
+```
+
+Or enter a tag under **Actions › Release APK › Run workflow**. If the tag does not match `versionName`, the workflow stops.
+
+For later versions to install as updates over an installed app, a fixed signing key is needed. Create it once and store it as repository secrets (**Settings › Secrets and variables › Actions**):
+
+```
+keytool -genkeypair -v -keystore radiopult.jks -alias radiopult -keyalg RSA -keysize 2048 -validity 10000
+base64 -w0 radiopult.jks   # output -> RADIOPULT_KEYSTORE_BASE64
+```
+
+| Secret | Content |
+|---|---|
+| `RADIOPULT_KEYSTORE_BASE64` | keystore file, base64-encoded |
+| `RADIOPULT_KEYSTORE_PASSWORD` | keystore password |
+| `RADIOPULT_KEY_ALIAS` | alias, for example `radiopult` |
+| `RADIOPULT_KEY_PASSWORD` | key password |
+
+Without these secrets the workflow stops instead of publishing an APK with a changing key that would not install as an update over the installed app. Keep the keystore file and the passwords safe: with a new key the app has to be uninstalled once (which loses the saved PINs).
+
+Test builds (`assembleDebug`) are signed with the checked-in `app/debug.keystore` and install as a separate app "RadioPult Test" (`de.radiopult.app.debug`). They update each other wherever they were built and don't get in the way of the release app.
 
 ## License
 
@@ -112,7 +174,7 @@ Funktioniert etwas nicht mit deinem Radio? Bitte [ein Issue anlegen](https://git
 
 - Handy und Radio müssen im **selben WLAN** sein.
 - Die **PIN** ist bei den meisten Geräten `1234`. Am Radio steht sie meist unter *Einstellungen › Netzwerk › NetRemote PIN-Einstellungen*.
-- **Neues Radio:** In der Geräteliste auf „Neues Radio einrichten“ tippen. Das Radio muss im Setup-Modus sein (neu bzw. nach dem Zurücksetzen, oder am Radio *Netzwerk › Netzwerkassistent*). Ab Android 10 verbindet sich die App selbst mit dem Setup-WLAN, sonst einmal in den WLAN-Einstellungen mit „Setup …“ verbinden.
+- **Neues Radio:** In der Geräteliste auf „Neues Radio“ tippen. Das Radio muss im Setup-Modus sein (neu bzw. nach dem Zurücksetzen, oder am Radio *Netzwerk › Netzwerkassistent*). Ab Android 10 verbindet sich die App selbst mit dem Setup-WLAN, sonst einmal in den WLAN-Einstellungen mit „Setup …“ verbinden.
 - Wird das Radio nicht automatisch gefunden: IP-Adresse am Radio nachsehen (*Netzwerk › Einstellungen anzeigen*) oder im Router und manuell eingeben.
 
 ### Technik
