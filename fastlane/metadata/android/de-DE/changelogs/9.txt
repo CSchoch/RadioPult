@@ -1,0 +1,3 @@
+- Favoriten: Radios, die übers Netz nicht löschen oder verschieben können (z. B. ältere FS2026-Firmware), zeigen diese Knöpfe nicht mehr und erklären, wie man einen Platz überschreibt
+- Nach dem Löschen wird zuverlässig geprüft, ob der Favorit wirklich weg ist
+- Einstellungen: Diagnoseprotokoll teilen, für Fehlerberichte

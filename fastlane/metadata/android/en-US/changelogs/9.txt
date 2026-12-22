@@ -1,0 +1,3 @@
+- Favorites: radios that cannot delete or move favorites over the network (e.g. older FS2026 firmware) no longer show those buttons and explain how to overwrite a slot
+- After deleting, the app reliably checks that the favorite is really gone
+- Settings: share a diagnostic log for bug reports
