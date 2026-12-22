@@ -1,6 +1,8 @@
 package de.radiopult.app.ui
 
 import android.Manifest
+import android.content.Context
+import android.content.Intent
 import android.content.pm.PackageManager
 import android.os.Build
 import androidx.activity.compose.rememberLauncherForActivityResult
@@ -68,6 +70,7 @@ import de.radiopult.app.R
 import de.radiopult.app.RadioViewModel
 import de.radiopult.app.SettingsUi
 import de.radiopult.app.TimeZoneChoice
+import de.radiopult.app.fsapi.DebugLog
 import de.radiopult.app.fsapi.Values
 import kotlinx.coroutines.delay
 import kotlin.math.roundToInt
@@ -150,6 +153,12 @@ fun SettingsScreen(
             s.streamQuality?.let { StreamQualityRow(it, vm::setStreamQuality) }
             s.extDelay?.let { ExtDelayRow(it, s.extDelayMax ?: 500, vm::setExtDelay) }
             NotificationRow(vm.notificationOn, vm::setNotification)
+            val context = LocalContext.current
+            SettingRow(
+                stringResource(R.string.share_debug_log),
+                subtitle = stringResource(R.string.share_debug_log_hint),
+                onClick = { shareDebugLog(context, s) },
+            )
             if (s.loaded) {
                 SettingRow(stringResource(R.string.locate), subtitle = stringResource(R.string.locate_hint), onClick = vm::locate) {
                     Icon(Icons.Outlined.NotificationsActive, contentDescription = null, tint = MaterialTheme.colorScheme.primary)
@@ -201,6 +210,23 @@ fun SettingsScreen(
             dismissButton = { TextButton(onClick = { confirmReset = false }) { Text(stringResource(R.string.cancel)) } },
         )
     }
+}
+
+/** Protokoll der letzten Anfragen an das Radio teilen (z. B. per Mail oder Messenger) – für Fehlerberichte. */
+private fun shareDebugLog(context: Context, s: SettingsUi) {
+    val version = runCatching { context.packageManager.getPackageInfo(context.packageName, 0).versionName }.getOrNull()
+    val text = buildString {
+        appendLine("RadioPult $version, Android ${Build.VERSION.RELEASE} (${Build.MODEL})")
+        appendLine("Radio: ${s.model.orEmpty()} ${s.version.orEmpty()}".trimEnd())
+        appendLine()
+        append(DebugLog.text())
+    }
+    val send = Intent(Intent.ACTION_SEND).apply {
+        type = "text/plain"
+        putExtra(Intent.EXTRA_SUBJECT, "RadioPult log")
+        putExtra(Intent.EXTRA_TEXT, text)
+    }
+    context.startActivity(Intent.createChooser(send, null))
 }
 
 @Composable

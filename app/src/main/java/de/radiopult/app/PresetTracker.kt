@@ -35,7 +35,6 @@ class PresetTracker(private val maxAttempts: Int = 5) {
             done = false
         }
         attempts++
-        if (loaded != null) rebuild = false
         // noch die Favoriten der vorigen Quelle: das Radio hat noch nicht umgeschaltet
         val result = loaded?.takeUnless { candidate == null && it == previous && it.any { p -> !p.empty } }
         if (result != null && result == candidate) done = true
@@ -45,13 +44,15 @@ class PresetTracker(private val maxAttempts: Int = 5) {
             // teilen sich die Quellen wirklich dieselben Favoriten, sie am Ende doch zeigen
             if (candidate == null) candidate = loaded
         }
+        // erst wenn die Liste steht: zwischendurch liefert manches Radio ohne Neuaufbau wieder die alte Liste
+        if (done) rebuild = false
         return candidate
     }
 
     /**
      * Nach einer Änderung an den Favoriten neu laden. Ohne [rebuild] bleibt die Liste im Radio, wo sie ist
-     * (wichtig, wenn gerade die Senderliste offen ist); mit [rebuild] baut das Radio sie neu auf –
-     * manche Radios liefern sonst noch die Favoriten von vor der Änderung.
+     * (wichtig, wenn gerade die Senderliste offen ist); mit [rebuild] baut das Radio sie vor jedem
+     * Lesen neu auf, bis die Liste steht – manche Radios liefern sonst noch die Favoriten von vor der Änderung.
      */
     fun invalidate(rebuild: Boolean = false) {
         attempts = 0

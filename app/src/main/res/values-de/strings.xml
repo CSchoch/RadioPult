@@ -201,6 +201,8 @@
     <string name="action_close">Schließen</string>
     <string name="media_notification">Steuerung in der Benachrichtigung</string>
     <string name="media_notification_hint">Abspielen, Weiter und Lautstärke über Benachrichtigung und Sperrbildschirm, auch wenn die App geschlossen ist.</string>
+    <string name="share_debug_log">Diagnoseprotokoll teilen</string>
+    <string name="share_debug_log_hint">Die letzten Anfragen an das Radio, für Fehlerberichte. Ohne PIN und Passwörter.</string>
     <!-- Wiedergabe -->
     <string name="shuffle_on">Zufall an</string>
     <string name="shuffle_off">Zufall aus</string>
@@ -230,6 +232,8 @@
     <string name="notice_preset_edited">Favorit %1$d geändert</string>
     <string name="error_preset_edit">Das Radio hat die Änderung nicht angenommen.</string>
     <string name="error_favorite_kept">Das Radio hat Favorit %1$d nicht gelöscht.</string>
+    <string name="error_delete_unsupported">Dieses Radio kann Favoriten nicht übers Netz löschen. Favorit %1$d lässt sich aber überschreiben: anderen Sender spielen und „Aktuellen Sender hier speichern“.</string>
+    <string name="favorites_no_delete">Dieses Radio kann Favoriten übers Netz nicht löschen. Zum Ersetzen einen anderen Sender spielen und „Aktuellen Sender hier speichern“ wählen.</string>
     <!-- Liste -->
     <plurals name="browse_scan_found">
         <item quantity="one">Bisher %d Sender gefunden</item>

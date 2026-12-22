@@ -104,6 +104,10 @@ class PresetTrackerTest {
         assertTrue(t.needsReset(1))
         val deleted = web.map { if (it.key == 1) it.copy(name = "") else it }
         assertEquals(deleted, t.onLoaded(1, deleted))
+        // bis die Liste zweimal gleich ankommt, jedes Mal neu aufbauen lassen
+        assertTrue(t.needsReset(1))
+        assertEquals(deleted, t.onLoaded(1, deleted))
+        assertFalse(t.needsLoad(1))
         assertFalse(t.needsReset(1))
     }
 

@@ -1,7 +1,6 @@
 package de.radiopult.app.fsapi
 
 import android.content.Context
-import android.util.Log
 import android.util.Xml
 import androidx.annotation.StringRes
 import de.radiopult.app.R
@@ -289,6 +288,9 @@ class FsApiClient(val host: String, private val pin: String) {
         return nodes.filterNot { it in missing }.mapNotNull { n -> get(n)?.let { n to it } }.toMap()
     }
 
+    /** Kennt das Radio diesen Knoten? Nur FS_NODE_DOES_NOT_EXIST (bzw. HTTP 404) heißt nein. */
+    suspend fun has(node: String): Boolean = call("GET", node).status != "FS_NODE_DOES_NOT_EXIST"
+
     suspend fun set(node: String, value: String): Boolean =
         call("SET", node, extra = "&value=${enc(value)}").status == "FS_OK"
 
@@ -340,10 +342,10 @@ class FsApiClient(val host: String, private val pin: String) {
                     404 -> emptyList()
                     else -> throw FsApiException(R.string.error_http, code)
                 }
-                Log.d(LOG_TAG, "$logged -> HTTP $code ${result.joinToString { it.status }}")
+                DebugLog.d("$logged -> HTTP $code ${result.joinToString { it.status }}")
                 result
             } catch (e: IOException) {
-                Log.d(LOG_TAG, "$logged -> ${e.javaClass.simpleName}: ${e.message}")
+                DebugLog.d("$logged -> ${e.javaClass.simpleName}: ${e.message}")
                 throw e
             } finally {
                 conn.disconnect()
