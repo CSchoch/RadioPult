@@ -41,6 +41,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.listSaver
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
@@ -63,7 +64,7 @@ fun FavoritesScreen(vm: RadioViewModel, onBack: () -> Unit) {
     val modeLabel = s.mode?.label.orEmpty()
     var confirmStore by remember { mutableStateOf<Preset?>(null) }
     var confirmDelete by remember { mutableStateOf<Preset?>(null) }
-    var editing by remember { mutableStateOf<Preset?>(null) }
+    var editing by rememberSaveable(stateSaver = PresetSaver) { mutableStateOf<Preset?>(null) }
     // Name und Adresse ändern nur, wo das Radio es erlaubt (bzw. nichts dazu meldet)
     val editable = s.presetsEditable != false
     // Löschen und Verschieben nur, wenn das Radio die Befehle kennt (bzw. noch nichts dazu bekannt ist)
@@ -265,11 +266,16 @@ private fun PresetSlot(
     }
 }
 
+private val PresetSaver = listSaver<Preset?, Any>(
+    save = { p -> if (p == null) emptyList() else listOf(p.key, p.name, p.type, p.url) },
+    restore = { if (it.size == 4) Preset(it[0] as Int, it[1] as String, it[2] as String, it[3] as String) else null },
+)
+
 /** Name (und bei Internetradio die Stream-Adresse) eines Favoriten ändern. */
 @Composable
 private fun EditPresetDialog(slot: Preset, showUrl: Boolean, onDismiss: () -> Unit, onSave: (String, String) -> Unit) {
-    var name by rememberSaveable { mutableStateOf(slot.name) }
-    var url by rememberSaveable { mutableStateOf(slot.url) }
+    var name by rememberSaveable(slot) { mutableStateOf(slot.name) }
+    var url by rememberSaveable(slot) { mutableStateOf(slot.url) }
     AlertDialog(
         onDismissRequest = onDismiss,
         title = { Text(stringResource(R.string.preset_edit_title, slot.key + 1)) },

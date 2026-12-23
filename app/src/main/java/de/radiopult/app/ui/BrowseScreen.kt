@@ -98,7 +98,7 @@ fun BrowseScreen(vm: RadioViewModel, onBack: () -> Unit) {
     val b = vm.browse
     val mode = s.mode
     val isDab = mode?.id.equals("DAB", ignoreCase = true)
-    val isStationList = isDab || mode?.id.equals("IR", ignoreCase = true)
+    val isStationList = isDab || mode?.isInternetRadio == true
     val isCd = mode?.id.equals("CD", ignoreCase = true)
     var filter by rememberSaveable { mutableStateOf("") }
     var filtering by rememberSaveable { mutableStateOf(false) }
