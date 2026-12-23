@@ -43,11 +43,14 @@ data class Mode(val key: Int, val label: String, val id: String = "") {
     /** UPnP-Abspieler („Musik-Abspieler“, DMR): hier spielt das Radio Musik vom Handy. */
     val isDmr get() = id.uppercase().contains("DMR")
 
+    /** Internet radio. Newer radios name this source after its station directory. */
+    val isInternetRadio get() = id.uppercase() in setOf("IR", "AIRABLE_RADIO")
+
     /** Überschrift der Liste dieser Quelle; null, wenn der Name der Quelle passt. */
     @get:StringRes
     val listTitleRes: Int?
         get() = when (id.uppercase()) {
-            "IR", "DAB" -> R.string.browse_station_list
+            "IR", "AIRABLE_RADIO", "DAB" -> R.string.browse_station_list
             "CD" -> R.string.browse_track_list
             else -> null
         }
@@ -882,7 +885,7 @@ class RadioViewModel(app: Application) : AndroidViewModel(app) {
         ui = ui.copy(presets = ui.presets.map { if (it.key == slot.key) it.copy(name = n, url = u) else it })
         val type = slot.type.ifEmpty {
             when {
-                ui.mode?.id.equals("IR", ignoreCase = true) -> "AirableRadio"
+                ui.mode?.isInternetRadio == true -> "AirableRadio"
                 ui.mode?.id?.contains("PODCAST", ignoreCase = true) == true -> "Podcasts"
                 else -> ""
             }
