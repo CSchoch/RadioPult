@@ -145,6 +145,7 @@
     <string name="notice_favorite_deleted">Favorite %1$d deleted</string>
     <string name="notice_item_stored">“%1$s” saved to slot %2$d</string>
     <string name="notice_item_store_failed">“%1$s” could not be saved.</string>
+    <string name="error_rejected">The radio didn\'t accept that.</string>
     <string name="error_change_rejected">The radio rejected the change.</string>
     <string name="error_list_load">The list could not be loaded</string>
     <string name="error_cannot_open">“%1$s” can\'t be opened.</string>

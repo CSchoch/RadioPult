@@ -638,12 +638,13 @@ class RadioViewModel(app: Application) : AndroidViewModel(app) {
         }
     }
 
-    private fun command(block: suspend (FsApiClient) -> Unit) {
+    /** [block] returns false if the radio did not accept the command. */
+    private fun command(block: suspend (FsApiClient) -> Boolean) {
         val c = client ?: return
         viewModelScope.launch {
             try {
-                block(c)
-                refresh()
+                if (!block(c) && client === c) notice = str(R.string.error_rejected)
+                refresh() // also takes back a rejected change
             } catch (e: IOException) {
                 ui = ui.copy(error = describe(e, R.string.error_command_failed))
             }
@@ -684,7 +685,10 @@ class RadioViewModel(app: Application) : AndroidViewModel(app) {
         if (localActive()) return LocalPlayer.toggle()
         val stop = ui.playing
         ui = ui.copy(playing = !stop)
-        command { c -> c.playOrStop(!stop) }
+        command { c ->
+            c.playOrStop(!stop) // explains a rejection itself
+            true
+        }
     }
 
     fun next() {
@@ -1114,6 +1118,7 @@ class RadioViewModel(app: Application) : AndroidViewModel(app) {
                 } else {
                     str(R.string.error_cannot_open, item.name)
                 }
+                true // already explained
             }
 
             // Typ, den die App nicht kennt: erst wie einen Ordner öffnen, sonst abspielen

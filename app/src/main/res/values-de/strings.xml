@@ -144,6 +144,7 @@
     <string name="notice_favorite_deleted">Favorit %1$d gelöscht</string>
     <string name="notice_item_stored">„%1$s“ auf Platz %2$d gespeichert</string>
     <string name="notice_item_store_failed">„%1$s“ konnte nicht gespeichert werden.</string>
+    <string name="error_rejected">Das Radio hat das nicht angenommen.</string>
     <string name="error_change_rejected">Das Radio hat die Änderung abgelehnt.</string>
     <string name="error_list_load">Liste konnte nicht geladen werden</string>
     <string name="error_cannot_open">„%1$s“ lässt sich nicht öffnen.</string>
