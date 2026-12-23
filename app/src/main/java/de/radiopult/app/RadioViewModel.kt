@@ -658,8 +658,14 @@ class RadioViewModel(app: Application) : AndroidViewModel(app) {
     }
 
     fun selectMode(mode: Mode) {
+        if (mode.key == ui.modeKey) return
         ui = ui.copy(modeKey = mode.key, presets = emptyList(), station = "", text = "", artist = "", coverUrl = null, navigable = null)
-        command { it.set(Nodes.MODE, mode.key.toString()) }
+        command {
+            val ok = it.set(Nodes.MODE, mode.key.toString())
+            // Still the old source, whose favorites are no longer shown
+            if (!ok) presetTracker.invalidate()
+            ok
+        }
     }
 
     fun setVolume(value: Int) {
